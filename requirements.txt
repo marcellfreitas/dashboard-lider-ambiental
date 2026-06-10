@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico SST — Marcell Freitas Consultoria</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --verde: #0F6E56; --verde-claro: #1D9E75; --verde-bg: #E1F5EE;
+    --amarelo: #F59E0B; --amarelo-bg: #FEF3C7;
+    --vermelho: #DC2626; --vermelho-bg: #FEE2E2;
+    --roxo-bg: #EDE9FE; --roxo: #5B21B6;
+    --cinza-escuro: #2C2C2A; --cinza-medio: #5F5E5A;
+    --cinza-claro: #F1EFE8; --borda: #D3D1C7; --branco: #fff;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: #f7f6f2; color: var(--cinza-escuro); line-height: 1.6; }
+
+  /* TOPO / MODO */
+  .toolbar {
+    background: var(--cinza-escuro);
+    color: white;
+    padding: 10px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .toolbar-left { font-size: 13px; color: rgba(255,255,255,0.6); }
+  .toolbar-left strong { color: white; }
+  .toolbar-right { display: flex; gap: 10px; align-items: center; }
+  .btn-toolbar {
+    background: rgba(255,255,255,0.12);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.2s;
+  }
+  .btn-toolbar:hover { background: rgba(255,255,255,0.2); }
+  .btn-toolbar.salvo { background: var(--verde); border-color: var(--verde); }
+  .modo-tag {
+    background: var(--verde);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* CAPA */
+  .capa {
+    background: var(--verde);
+    color: white;
+    padding: 56px 50px 44px;
+    position: relative;
+    overflow: hidden;
+  }
+  .capa::before {
+    content: ''; position: absolute; top: -80px; right: -80px;
+    width: 350px; height: 350px; border-radius: 50%;
+    border: 50px solid rgba(255,255,255,0.05);
+  }
+  .capa-inner { max-width: 900px; margin: 0 auto; position: relative; z-index: 1; }
+  .capa-tag {
+    display: inline-block; background: rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.9); font-size: 11px; letter-spacing: 2px;
+    text-transform: uppercase; padding: 5px 14px; border-radius: 20px; margin-bottom: 18px;
+  }
+  .capa h1 { font-family: 'Playfair Display', serif; font-size: 38px; font-weight: 700; line-height: 1.15; margin-bottom: 10px; color: white; }
+  .capa .subtitulo { font-size: 15px; color: rgba(255,255,255,0.7); margin-bottom: 32px; max-width: 520px; }
+  .capa-meta { display: flex; gap: 32px; flex-wrap: wrap; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 20px; }
+  .capa-meta-item label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: rgba(255,255,255,0.5); display: block; margin-bottom: 3px; }
+  .capa-meta-item span { font-size: 14px; color: white; font-weight: 500; }
+  .capa-meta-item input {
+    background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 6px; color: white; font-size: 14px; font-weight: 500;
+    padding: 4px 8px; font-family: 'DM Sans', sans-serif; width: 180px;
+  }
+  .capa-meta-item input::placeholder { color: rgba(255,255,255,0.4); }
+
+  /* MAIN */
+  main { max-width: 960px; margin: 0 auto; padding: 44px 40px; }
+  section { margin-bottom: 48px; }
+  .section-label {
+    font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase;
+    color: var(--verde-claro); font-weight: 600; margin-bottom: 18px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--borda); }
+
+  /* DADOS DA EMPRESA */
+  .dados-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .dado-card { background: white; border: 1px solid var(--borda); border-radius: 10px; padding: 14px 16px; }
+  .dado-card label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--cinza-medio); display: block; margin-bottom: 4px; font-weight: 600; }
+  .dado-card .valor { font-size: 14px; color: var(--cinza-escuro); font-weight: 500; }
+  .dado-card input, .dado-card select {
+    font-size: 14px; color: var(--cinza-escuro); font-weight: 500;
+    border: none; background: transparent; width: 100%; font-family: 'DM Sans', sans-serif;
+    outline: none; cursor: text;
+  }
+  .dado-card input:focus { border-bottom: 1px solid var(--verde-claro); }
+
+  /* SIMULADOR DE MULTAS NR 28 */
+  .simulador-container { background: white; border: 1px solid var(--borda); border-radius: 12px; padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .simulador-inputs { display: flex; flex-direction: column; gap: 12px; }
+  .simulador-field { display: flex; flex-direction: column; gap: 4px; }
+  .simulador-field label { font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--cinza-medio); letter-spacing: 0.5px; }
+  .simulador-field select { padding: 8px; border-radius: 6px; border: 1px solid var(--borda); font-family: 'DM Sans', sans-serif; font-size: 13.5px; outline: none; background: #fafaf8; }
+  .simulador-result { background: var(--cinza-escuro); color: white; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  .simulador-result .valor-multa { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--amarelo); margin: 6px 0; }
+  .simulador-result .base-legal { font-size: 11px; color: rgba(255,255,255,0.5); }
+
+  /* QUADRO INCONSISTÊNCIAS TÉCNICAS */
+  .inconformidades-criticas-box { background: white; border: 1px solid var(--borda); border-radius: 12px; overflow: hidden; margin-bottom: 24px; }
+  .inconformidades-criticas-header { background: var(--vermelho); color: white; padding: 10px 16px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+  .inconformidades-criticas-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .critico-item { border-left: 3px solid var(--vermelho); padding-left: 12px; }
+  .critico-title { font-size: 14px; font-weight: 600; color: var(--cinza-escuro); }
+  .critico-desc { font-size: 13px; color: var(--cinza-medio); margin-top: 2px; }
+  .critico-badge { display: inline-block; background: var(--vermelho-bg); color: var(--vermelho); font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; margin-top: 4px; }
+
+  /* LEGENDA */
+  .legenda {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    background:

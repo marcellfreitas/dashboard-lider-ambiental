@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico SST — Marcell Freitas Consultoria</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --verde: #0F6E56; --verde-claro: #1D9E75; --verde-bg: #E1F5EE;
+    --amarelo: #F59E0B; --amarelo-bg: #FEF3C7;
+    --vermelho: #DC2626; --vermelho-bg: #FEE2E2;
+    --roxo-bg: #EDE9FE; --roxo: #5B21B6;
+    --cinza-escuro: #2C2C2A; --cinza-medio: #5F5E5A;
+    --cinza-claro: #F1EFE8; --borda: #D3D1C7; --branco: #fff;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: #f7f6f2; color: var(--cinza-escuro); line-height: 1.6; }
+
+  /* TOPO / MODO */
+  .toolbar {
+    background: var(--cinza-escuro);
+    color: white;
+    padding: 10px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .toolbar-left { font-size: 13px; color: rgba(255,255,255,0.6); }
+  .toolbar-left strong { color: white; }
+  .toolbar-right { display: flex; gap: 10px; align-items: center; }
+  .btn-toolbar {
+    background: rgba(255,255,255,0.12);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.2s;
+  }
+  .btn-toolbar:hover { background: rgba(255,255,255,0.2); }
+  .btn-toolbar.salvo { background: var(--verde); border-color: var(--verde); }
+  .modo-tag {
+    background: var(--verde);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* CAPA */
+  .capa {
+    background: var(--verde);
+    color: white;
+    padding: 56px 50px 44px;
+    position: relative;
+    overflow: hidden;
+  }
+  .capa::before {
+    content: ''; position: absolute; top: -80px; right: -80px;
+    width: 350px; height: 350px; border-radius: 50%;
+    border: 50px solid rgba(255,255,255,0.05);
+  }
+  .capa-inner { max-width: 900px; margin: 0 auto; position: relative; z-index: 1; }
+  .capa-tag {
+    display: inline-block; background: rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.9); font-size: 11px; letter-spacing: 2px;
+    text-transform: uppercase; padding: 5px 14px; border-radius: 20px; margin-bottom: 18px;
+  }
+  .capa h1 { font-family: 'Playfair Display', serif; font-size: 38px; font-weight: 700; line-height: 1.15; margin-bottom: 10px; color: white; }
+  .capa .subtitulo { font-size: 15px; color: rgba(255,255,255,0.7); margin-bottom: 32px; max-width: 520px; }
+  .capa-meta { display: flex; gap: 32px; flex-wrap: wrap; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 20px; }
+  .capa-meta-item label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: rgba(255,255,255,0.5); display: block; margin-bottom: 3px; }
+  .capa-meta-item span { font-size: 14px; color: white; font-weight: 500; }
+  .capa-meta-item input {
+    background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 6px; color: white; font-size: 14px; font-weight: 500;
+    padding: 4px 8px; font-family: 'DM Sans', sans-serif; width: 180px;
+  }
+  .capa-meta-item input::placeholder { color: rgba(255,255,255,0.4); }
+
+  /* MAIN */
+  main { max-width: 960px; margin: 0 auto; padding: 44px 40px; }
+  section { margin-bottom: 48px; }
+  .section-label {
+    font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase;
+    color: var(--verde-claro); font-weight: 600; margin-bottom: 18px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--borda); }
+
+  /* DADOS DA EMPRESA */
+  .dados-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .dado-card { background: white; border: 1px solid var(--borda); border-radius: 10px; padding: 14px 16px; }
+  .dado-card label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--cinza-medio); display: block; margin-bottom: 4px; font-weight: 600; }
+  .dado-card .valor { font-size: 14px; color: var(--cinza-escuro); font-weight: 500; }
+  .dado-card input, .dado-card select {
+    font-size: 14px; color: var(--cinza-escuro); font-weight: 500;
+    border: none; background: transparent; width: 100%; font-family: 'DM Sans', sans-serif;
+    outline: none; cursor: text;
+  }
+  .dado-card input:focus { border-bottom: 1px solid var(--verde-claro); }
+
+  /* SIMULADOR DE MULTAS NR 28 */
+  .simulador-container { background: white; border: 1px solid var(--borda); border-radius: 12px; padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .simulador-inputs { display: flex; flex-direction: column; gap: 12px; }
+  .simulador-field { display: flex; flex-direction: column; gap: 4px; }
+  .simulador-field label { font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--cinza-medio); letter-spacing: 0.5px; }
+  .simulador-field select { padding: 8px; border-radius: 6px; border: 1px solid var(--borda); font-family: 'DM Sans', sans-serif; font-size: 13.5px; outline: none; background: #fafaf8; }
+  .simulador-result { background: var(--cinza-escuro); color: white; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  .simulador-result .valor-multa { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--amarelo); margin: 6px 0; }
+  .simulador-result .base-legal { font-size: 11px; color: rgba(255,255,255,0.5); }
+
+  /* QUADRO INCONSISTÊNCIAS TÉCNICAS */
+  .inconformidades-criticas-box { background: white; border: 1px solid var(--borda); border-radius: 12px; overflow: hidden; margin-bottom: 24px; }
+  .inconformidades-criticas-header { background: var(--vermelho); color: white; padding: 10px 16px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+  .inconformidades-criticas-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .critico-item { border-left: 3px solid var(--vermelho); padding-left: 12px; }
+  .critico-title { font-size: 14px; font-weight: 600; color: var(--cinza-escuro); }
+  .critico-desc { font-size: 13px; color: var(--cinza-medio); margin-top: 2px; }
+  .critico-badge { display: inline-block; background: var(--vermelho-bg); color: var(--vermelho); font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; margin-top: 4px; }
+
+  /* LEGENDA */
+  .legenda {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    background: white; border: 1px solid var(--borda);
+    border-radius: 10px; padding: 14px 18px; margin-bottom: 16px;
+    align-items: center;
+  }
+  .legenda span { font-size: 11px; color: var(--cinza-medio); font-weight: 600; margin-right: 4px; }
+
+  /* BADGES */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap;
+  }
+  .badge-ok { background: var(--verde-bg); color: var(--verde); }
+  .badge-atencao { background: var(--amarelo-bg); color: #92400E; }
+  .badge-nao { background: var(--vermelho-bg); color: var(--vermelho); }
+  .badge-pendente { background: var(--roxo-bg); color: var(--roxo); }
+  .badge-na { background: var(--cinza-claro); color: var(--cinza-medio); }
+
+  /* TABELAS */
+  .tabela-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--borda); margin-bottom: 8px; }
+  table { width: 100%; border-collapse: collapse; background: white; font-size: 13.5px; }
+  thead { background: var(--cinza-escuro); color: white; }
+  thead th { padding: 11px 14px; text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.5px; }
+  tbody tr { border-bottom: 1px solid var(--borda); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #fafaf8; }
+  td { padding: 11px 14px; vertical-align: top; }
+  td.item { font-weight: 500; width: 32%; color: var(--cinza-escuro); }
+  td.status-cell { width: 160px; }
+  td.obs-cell { color: var(--cinza-medio); font-size: 13px; }
+
+  /* SELECT DE STATUS */
+  .status-select {
+    appearance: none; -webkit-appearance: none;
+    border: none; border-radius: 20px; padding: 4px 10px;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; outline: none;
+    width: 100%; text-align: center;
+  }
+  .status-select.ok { background: var(--verde-bg); color: var(--verde); }
+  .status-select.atencao { background: var(--amarelo-bg); color: #92400E; }
+  .status-select.nao { background: var(--vermelho-bg); color: var(--vermelho); }
+  .status-select.pendente { background: var(--roxo-bg); color: var(--roxo); }
+  .status-select.na { background: var(--cinza-claro); color: var(--cinza-medio); }
+
+  /* CAMPO DE OBSERVAÇÃO EDITÁVEL */
+  .obs-text {
+    width: 100%; border: none; background: transparent;
+    font-family: 'DM Sans', sans-serif; font-size: 13px;
+    color: var(--cinza-medio); resize: none; outline: none;
+    min-height: 38px; line-height: 1.6;
+  }
+  .obs-text:focus { color: var(--cinza-escuro); border-bottom: 1px solid var(--verde-claro); }
+
+  /* SUBTÍTULO */
+  .sub-secao { font-size: 15px; font-weight: 600; color: var(--cinza-escuro); margin: 28px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--borda); }
+
+  /* ALERTA */
+  .alerta-box {
+    background: var(--vermelho-bg); border: 1px solid #FCA5A5;
+    border-left: 4px solid var(--vermelho); border-radius: 10px;
+    padding: 14px 18px; margin-bottom: 16px; font-size: 13.5px; color: #7F1D1D;
+  }
+  .alerta-box strong { color: var(--vermelho); }
+
+  .atencao-box {
+    background: var(--amarelo-bg); border: 1px solid #FCD34D;
+    border-left: 4px solid var(--amarelo); border-radius: 10px;
+    padding: 14px 18px; margin-bottom: 16px; font-size: 13.5px; color: #78350F;
+  }
+
+  /* RESUMO BOX */
+  .resumo-box {
+    background: white; border: 1px solid var(--borda);
+    border-left: 4px solid var(--verde); border-radius: 10px; padding: 20px 24px;
+  }
+  .resumo-box p { font-size: 14.5px; color: var(--cinza-medio); line-height: 1.8; }
+  .resumo-box p strong { color: var(--cinza-escuro); }
+
+  /* PLANO DE AÇÃO */
+  .plano-grid { display: flex; flex-direction: column; gap: 10px; }
+  .plano-item {
+    background: white; border: 1px solid var(--borda); border-radius: 10px;
+    padding: 14px 18px; display: grid; grid-template-columns: 1fr 110px 90px;
+    gap: 12px; align-items: start;
+  }
+  .plano-item .acao { font-size: 14px; font-weight: 500; color: var(--cinza-escuro); }
+  .plano-item .acao small { display: block; font-size: 12px; color: var(--cinza-medio); font-weight: 400; margin-top: 2px; }
+  .prioridade { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 4px 10px; border-radius: 6px; text-align: center; }
+  .prioridade-alta { background: var(--vermelho-bg); color: var(--vermelho); }
+  .prioridade-media { background: var(--amarelo-bg); color: #92400E; }
+  .prioridade-baixa { background: var(--verde-bg); color: var(--verde); }
+  .prazo { font-size: 12px; color: var(--cinza-medio); text-align: right; padding-top: 4px; }
+
+  /* CONTADOR */
+  .contador-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .contador-card { background: white; border: 1px solid var(--borda); border-radius: 10px; padding: 14px 16px; text-align: center; }
+  .contador-card .num { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+  .contador-card .desc { font-size: 11px; color: var(--cinza-medio); }
+  .num-ok { color: var(--verde); }
+  .num-atencao { color: var(--amarelo); }
+  .num-nao { color: var(--vermelho); }
+  .num-pendente { color: var(--roxo); }
+
+  /* NR 28 TAG */
+  .nr28-tag {
+    font-size: 10px;
+    background: var(--cinza-claro);
+    color: var(--cinza-escuro);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+    margin-left: 6px;
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  @media (max-width: 600px) {
+    .toolbar { padding: 10px 16px; }
+    .capa { padding: 36px 20px; }
+    .capa h1 { font-size: 28px; }
+    main { padding: 28px 16px; }
+    .simulador-container { grid-template-columns: 1fr; }
+    .plano-item { grid-template-columns: 1fr; }
+    .rodape { padding: 24px 20px; }
+    .rodape-contato { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="toolbar-left"><strong>Diagnóstico SST</strong> — Marcell Freitas Consultoria</div>
+  <div class="toolbar-right">
+    <span class="modo-tag">✏️ Modo Edição</span>
+    <button class="btn-toolbar" onclick="salvarDados()" id="btn-salvar">💾 Salvar</button>
+    <button class="btn-toolbar" onclick="window.print()">🖨️ Imprimir</button>
+  </div>
+</div>
+
+<div class="capa">
+  <div class="capa-inner">
+    <span class="capa-tag">Diagnóstico de Saúde e Segurança do Trabalho</span>
+    <h1>Relatório de Avaliação<br>Documental — SST</h1>
+    <p class="subtitulo">Análise técnica de conformidade com as Normas Regulamentadoras vigentes e recomendações de adequação.</p>
+    <div class="capa-meta">
+      <div class="capa-meta-item">
+        <label>Empresa avaliada</label>
+        <input type="text" id="empresa-nome" value="Brasil Ambiental Dedetizadora EIRELI" placeholder="Nome da empresa">
+      </div>
+      <div class="capa-meta-item">
+        <label>Nome fantasia</label>
+        <input type="text" id="empresa-fantasia" value="Líder Ambiental" placeholder="Nome fantasia">
+      </div>
+      <div class="capa-meta-item">
+        <label>Data da avaliação</label>
+        <input type="text" id="data-avaliacao" value="Maio / 2026" placeholder="Mês / Ano">
+      </div>
+      <div class="capa-meta-item">
+        <label>Consultor responsável</label>
+        <span>Marcell Freitas — MTE 004759/SP</span>
+      </div>
+      <div class="capa-meta-item">
+        <label>Versão</label>
+        <input type="text" id="versao" value="1.0" placeholder="Versão">
+      </div>
+    </div>
+  </div>
+</div>
+
+<main>
+
+  <section>
+    <div class="section-label">Painel de conformidade</div>
+    <div class="contador-grid">
+      <div class="contador-card"><div class="num num-ok" id="cnt-ok">0</div><div class="desc">Conformes</div></div>
+      <div class="contador-card"><div class="num num-atencao" id="cnt-atencao">0</div><div class="desc">Atenção</div></div>
+      <div class="contador-card"><div class="num num-nao" id="cnt-nao">0</div><div class="desc">Não conformes</div></div>
+      <div class="contador-card"><div class="num num-pendente" id="cnt-pendente">0</div><div class="desc">Pendentes</div></div>
+      <div class="contador-card"><div class="num" style="color:var(--cinza-medio)" id="cnt-na">0</div><div class="desc">N/A</div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Dados da empresa</div>
+    <div class="dados-grid">
+      <div class="dado-card"><label>Razão Social</label><input type="text" value="Brasil Ambiental Dedetizadora EIRELI"></div>
+      <div class="dado-card"><label>CNPJ</label><input type="text" value="23.314.547/0001-67"></div>
+      <div class="dado-card"><label>CNAE</label><input type="text" value="8122-2/00"></div>
+      <div class="dado-card"><label>Atividade</label><input type="text" value="Imunização e Controle de Pragas Urbanas"></div>
+      <div class="dado-card"><label>Grau de Risco</label><input type="text" value="3 — Alto"></div>
+      <div class="dado-card"><label>Endereço</label><input type="text" value="Rua Visconde de Farias, 10 — Campo Grande, Santos/SP"></div>
+      <div class="dado-card"><label>CEP</label><input type="text" value="11075-710"></div>
+      <div class="dado-card"><label>Telefone</label><input type="text" value="(13) 3225-1066"></div>
+      <div class="dado-card"><label>E-mail</label><input type="text" value="comercial@liderambientalcpu.com.br"></div>
+      <div class="dado-card"><label>Site</label><input type="text" value="www.liderambientalcpu.com.br"></div>
+      <div class="dado-card"><label>Responsável Técnico</label><input type="text" value="Mário Justus"></div>
+      <div class="dado-card"><label>Responsável Legal</label><input type="text" value="Rafaela Marujo Justus"></div>
+      <div class="dado-card"><label>Tipo de empresa</label><input type="text" value="Familiar de pequeno médio porte"></div>
+      <div class="dado-card"><label>Nº de CNPJs</label><input type="text" value="A verificar"></div>
+      <div class="dado-card"><label>Funcionários registrados</label><input type="number" id="sim-funcionarios" value="27" oninput="calcularMultaNR28()"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Simulador de Penalidades Monetárias (NR 28)</div>
+    <div class="simulador-container">
+      <div class="simulador-inputs">
+        <div class="simulador-field">
+          <label>Grau da Infração (Anexo II)</label>
+          <select id="sim-grau" onchange="calcularMultaNR28()">
+            <option value="1">Grau 1 (Leve)</option>
+            <option value="2">Grau 2 (Moderada)</option>
+            <option value="3">Grau 3 (Séria)</option>
+            <option value="4" selected>Grau 4 (Crítica / Gravíssima)</option>
+          </select>
+        </div>
+        <div class="simulador-field">
+          <label>Tipo de Infração</label>
+          <select id="sim-tipo" onchange="calcularMultaNR28()">
+            <option value="S" selected>Segurança do Trabalho (S)</option>
+            <option value="M">Medicina do Trabalho (M)</option>
+          </select>
+        </div>
+      </div>
+      <div class="simulador-result">
+        <div>Intervalo Estimado da Multa por Item</div>
+        <div class="valor-multa" id="multa-resultado">R$ 0,00 - R$ 0,00</div>
+        <div class="base-legal">Cálculo baseado no Anexo I da NR 28 (Indexador UFIR: R$ 1,0641)</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Alertas Técnico de Riscos Jurídicos e Operacionais</div>
+    <div class="inconformidades-criticas-box">
+      <div class="inconformidades-criticas-header">🚨 Alerta Técnico: Inconsistências Críticas Mapeadas no PGR</div>
+      <div class="inconformidades-criticas-body">
+        <div class="critico-item">
+          <div class="critico-title">1. Grupos Homogêneos de Exposição (GHE) vinculados ao Nome (CPF)</div>
+          <div class="critico-desc"><strong>Risco:</strong> Engessamento burocrático e perda da validade jurídica do documento a cada demissão/admissão. O eSocial (S-2240) exige o vínculo do risco ao cargo/atividade. Caso o colaborador saia, a base de dados torna-se juridicamente nula perante perícias trabalhistas.</div>
+          <span class="critico-badge">Enquadramento NR 1 — Grau 4 de Infração</span>
+        </div>
+        <div class="critico-item">
+          <div class="critico-title">2. Omissão dos Valores das Medições Quantitativas nos GHEs</div>
+          <div class="critico-desc"><strong>Risco:</strong> Desconexão total do nexo causal. Apresentar os dados de medição soltos em anexo, sem indexá-los às funções específicas, impede o cálculo real da matriz de severidade e probabilidade. Invalida o plano de ação do PGR e cega as diretrizes de exames do PCMSO.</div>
+          <span class="critico-badge">Enquadramento NR 1 (Item 1.5.7.3.2) — Risco Alto de Autuação</span>
+        </div>
+        <div class="critico-item">
+          <div class="critico-title">3. Ausência de Riscos Psicossociais no PGR</div>
+          <div class="critico-desc"><strong>Risco:</strong> Descumprimento frontal da atualização vigência obrigatória da NR 1. Ambientes corporativos ou de campo com alta pressão técnica exigem o inventário sistemático desses fatores de adoecimento mental.</div>
+          <span class="critico-badge">Infração Passível de Multa Cumulativa</span>
+        </div>
+        <div class="critico-item">
+          <div class="critico-title">4. Blindagem Ilusória no Uso de Permissões de Trabalho (PT/PET) de Terceiros</div>
+          <div class="critico-desc"><strong>Risco:</strong> A dependência exclusiva de modelos de formulários de clientes contratantes fragiliza a autonomia da Líder Ambiental. Perante fiscalizações e eSocial, a prestadora de serviços responde de forma direta e solidária pela triagem e liberação das frentes de risco (Espaço Confinado/Altura) de seus funcionários.</div>
+          <span class="critico-badge">Enquadramento NR 1 / NR 33 / NR 35 — Risco em Auditorias</span>
+        </div>
+        <div class="critico-item">
+          <div class="critico-title">5. Ausência Completa de Diagnóstico Físico de Ergonomia</div>
+          <div class="critico-desc"><strong>Risco:</strong> Desconectar o PGR da realidade cinemática e postural das tarefas de campo (posturas incômodas e levantamento de cargas na dedetização) gera nulidade técnica. Expõe a empresa a passivos em caso de queixas osteomusculares e nexo causal.</div>
+          <span class="critico-badge">Enquadramento NR 17 — Grau 3 de Infração</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Levantamento geral de conformidade</div>
+    <div class="legenda">
+      <span>Status:</span>
+      <span class="badge badge-ok">✓ Conforme</span>
+      <span class="badge badge-atencao">⚠ Atenção</span>
+      <span class="badge badge-nao">✗ Não conforme</span>
+      <span class="badge badge-pendente">? Pendente</span>
+      <span class="badge badge-na">— N/A</span>
+    </div>
+    <div class="tabela-wrap">
+      <table id="tabela-geral">
+        <thead><tr><th>Item avaliado</th><th>Status</th><th>Observações / Recomendações</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="item">Possui mais de um CNPJ?</td>
+            <td class="status-cell"><select class="status-select pendente" onchange="atualizarStatus(this)"><option value="pendente" selected>? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao">✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">Verificar se há CNPJs distintos para unidades ou serviços diferentes. Cada CNPJ pode exigir documentação própria de SST.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">Organograma / Funções definidas</td>
+            <td class="status-cell"><select class="status-select pendente" onchange="atualizarStatus(this)"><option value="pendente" selected>? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao">✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">Organograma é base para o PGR e PCMSO. Verificar se cargos e funções estão formalmente definidos e descritos.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">Análise Ergonômica (AEP / AET) <span class="nr28-tag">G3-S</span></td>
+            <td class="status-cell"><select class="status-select nao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao" selected>✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">INCONFORMIDADE: Não possui Avaliação Ergonômica Preliminar (AEP) ou AET física estruturada para as tarefas de campo. Documento inexistente para cruzamento com o PGR.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">APRs — Análises de Risco (Geral)</td>
+            <td class="status-cell"><select class="status-select atencao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao" selected>⚠ Atenção</option><option value="nao">✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">CRÍTICA: Foram enviadas as APRs de Desinsetização, Desratização e Caixa D'água, porém encontram-se extremamente brandas/ralas. Necessitam de robustez: detalhar cada passo da tarefa, mapear perigos/riscos inerentes adicionais, fixar ações protetivas estritas e incluir o procedimento de emergência com contatos hierárquicos.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">PT — Permissão de Trabalho <span class="nr28-tag">G3-S</span></td>
+            <td class="status-cell"><select class="status-select nao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao" selected>✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">BRECHA OPERACIONAL: A empresa não adota um padrão próprio impresso de Permissão de Trabalho (PT) para atividades em altura ou áreas de risco, dependendo de formulários cedidos por terceiros.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">PET — Permissão de Entrada e Trabalho <span class="nr28-tag">G4-S</span></td>
+            <td class="status-cell"><select class="status-select nao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao" selected>✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">INFRAÇÃO CRÍTICA: Ausência total de modelo institucional próprio de PET para espaços confinados (NR-33). Atividades de limpeza de reservatórios dependem da documentação de clientes.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">Detector multigases / calibração</td>
+            <td class="status-cell"><select class="status-select nao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao" selected>✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">URGENTE: A aferição/calibração do detector multigases da empresa está com data limite de vencimento para o dia 04/06/2026. Necessário envio imediato para laboratório especializado para evitar paralisação das atividades em espaço confinado.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">Treinamentos de NR 33 (Espaço Confinado)</td>
+            <td class="status-cell"><select class="status-select nao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao" selected>✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">GRAVE: Certificados estão vencidos e não possuem rastreabilidade de datas. Faltam assinaturas do engenheiro de segurança responsável e o número do CREA. Lembrar que nas cargas horárias, o curso de Supervisor (40h) e o de Vigia/Trabalhador (16h) exigem obrigatoriamente 50% de conteúdo prático.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">FDS / FISPQ — Produtos Químicos</td>
+            <td class="status-cell"><select class="status-select atencao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao" selected>⚠ Atenção</option><option value="nao">✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">INCONFORMIDADE: Fichas físicas antigas e desatualizadas. Destaca-se a desatualização das FDS dos produtos Demand e Optigard LT. Necessária atualização imediata no acervo de campo.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">Fichas de Assinatura de EPI</td>
+            <td class="status-cell"><select class="status-select atencao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao" selected>⚠ Atenção</option><option value="nao">✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">FALHA JURÍDICA: Verificada a ausência completa de assinatura da empresa (representante legal/preposto) nas fichas de controle de EPI de cada funcionário.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">Laudo de Insalubridade</td>
+            <td class="status-cell"><select class="status-select nao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao" selected>✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">PENDÊNCIA LEGAL: O laudo elaborado à parte pelo Engenheiro Agnaldo Vaz não contém a devida Anotação de Responsabilidade Técnica (ART) recolhida. Documento sem validade jurídica.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">CIPA / Designado CIPA <span class="nr28-tag">G2-S</span></td>
+            <td class="status-cell"><select class="status-select ok" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok" selected>✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao">✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">REGULARIZADO: Com o ajuste para o quadro real de 27 funcionários, a empresa enquadra-se na obrigatoriedade apenas de indicação e treinamento de um Designado de CIPA (NR 05).</textarea></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <button onclick="adicionarLinha('tabela-geral')" style="margin-top:8px; background:var(--verde-bg); color:var(--verde); border:1px dashed var(--verde-claro); border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif;">+ Adicionar item</button>
+  </section>
+
+  <section>
+    <div class="section-label">Avaliação documental por programa</div>
+
+    <div class="alerta-box">
+      <strong>⚠ PGR — Atenção crítica:</strong> Foram identificadas 5 revisões em menos de 12 meses, indicando instabilidade na gestão de riscos. Constatada total desconexão entre as funções listadas no PGR, Ordens de Serviço e no LTCAT.
+    </div>
+
+    <div class="sub-secao">PGR — Programa de Gerenciamento de Riscos</div>
+    <div class="tabela-wrap">
+      <table id="tabela-pgr">
+        <thead><tr><th>Item</th><th>Status</th><th>Observações / Recomendações</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="item">Revisões documentadas <span class="nr28-tag">G2-S</span></td>
+            <td class="status-cell"><select class="status-select atencao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao" selected>⚠ Atenção</option><option value="nao">✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">5 revisões frequentes em cerca de 12 meses. Avaliar a causa raiz dessa instabilidade no mapeamento do inventário.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">Riscos psicossociais incluídos (NR-1) <span class="nr28-tag">G3-S</span></td>
+            <td class="status-cell"><select class="status-select nao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao" selected>✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">Página 7 não contempla agentes psicossociais. NR-1 atualizada exige inclusão obrigatória de fatores psicossociais e estressores.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">GHE vinculado à função (não ao nome) <span class="nr28-tag">G4-S</span></td>
+            <td class="status-cell"><select class="status-select nao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao" selected>✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">ERRO GRAVE: GHEs identificados nominalmente por funcionários e não de forma coletiva por cargos. Riscos de nexo perante eSocial e auditorias.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">Valores das avaliações quantitativas nos GHEs <span class="nr28-tag">G4-S</span></td>
+            <td class="status-cell"><select class="status-select nao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao" selected>✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">Medições foram feitas em anexo, porém os valores de exposição real NÃO foram transferidos para o inventário dos GHEs.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">Alinhamento de Cargos e Funções</td>
+            <td class="status-cell"><select class="status-select nao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao" selected>✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">INCONSISTÊNCIA: O PGR omite funções críticas listadas no LTCAT, como 'Dedetizador 3' e 'Encarregado Administrativo'. Os documentos não se comunicam.</textarea></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <button onclick="adicionarLinha('tabela-pgr')" style="margin-top:8px; background:var(--verde-bg); color:var(--verde); border:1px dashed var(--verde-claro); border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif;">+ Adicionar item</button>
+
+    <!-- NOVO BLOCO: PCMSO -->
+    <div class="atencao-box" style="margin-top:28px;">
+      <strong>⚠ PCMSO — Análise de Saúde Ocupacional:</strong> Identificada revisão em 13/03/2026 sem justificativa técnica plausível anexada ao documento. Acidentes graves com histórico de emissão de CAT identificados.
+    </div>
+    <div class="sub-secao">PCMSO — Programa de Controle Médico de Saúde Ocupacional</div>
+    <div class="tabela-wrap">
+      <table id="tabela-pcmso">
+        <thead><tr><th>Item</th><th>Status</th><th>Observações / Recomendações</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="item">Histórico de Acidentes e CATs <span class="nr28-tag">G4-M</span></td>
+            <td class="status-cell"><select class="status-select nao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao" selected>✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">ALERTA CRÍTICO: Houve a ocorrência de acidentes de trabalho com a abertura de 6 CATs de afastamento. A empresa NÃO possui um procedimento formalizado de investigação de acidentes ou de condutas pós-sinistro para mitigar recorrências.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">Revisão Documental (13/03/2026)</td>
+            <td class="status-cell"><select class="status-select atencao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao" selected>⚠ Atenção</option><option value="nao">✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">DIVERGÊNCIA: Houve uma revisão do PCMSO na data de 13/03/2026, porém as razões e os motivos técnicos que desencadearam essa alteração não constam explicados no escopo do documento.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">PPR — Programa de Proteção Respiratória</td>
+            <td class="status-cell"><select class="status-select nao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao" selected>✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">FALHA GRAVE: Para empresas de controle de pragas com uso intensivo de névoas e gases, o PPR é obrigatório (Instrução Normativa nº 1 da Secretaria de Trabalho). Documento inexistente na empresa.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">Imunização Ocupacional (Vacinas)</td>
+            <td class="status-cell"><select class="status-select atencao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao" selected>⚠ Atenção</option><option value="nao">✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">INCOMPLETO: Os funcionários de campo tomam vacinas de Febre Amarela, Dupla Adulto e Hepatite B, porém a empresa carece de um cronograma/calendário formal e sistemático de campanhas de saúde.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">Kit de Primeiros Socorros (NR 07)</td>
+            <td class="status-cell"><select class="status-select nao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao" selected>✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">INADEQUADO: O kit mantido é meramente convencional/administrativo. O acervo de primeiros socorros deve ser robustecido com foco nos riscos químicos severos de campo da atividade de imunização.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">Relatório Analítico / Periodicidade</td>
+            <td class="status-cell"><select class="status-select atencao" onchange="adjustable(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao" selected>⚠ Atenção</option><option value="nao">✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">Verificar se a periodicidade de exames clínicos/complementares (semanais, semestrais, anuais ou bienais) está casada com os riscos biológicos e químicos reais do PGR.</textarea></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <button onclick="adicionarLinha('tabela-pcmso')" style="margin-top:8px; background:var(--verde-bg); color:var(--verde); border:1px dashed var(--verde-claro); border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif;">+ Adicionar item</button>
+
+    <!-- NOVO BLOCO: LTCAT -->
+    <div class="alerta-box" style="margin-top:28px;">
+      <strong>✗ LTCAT — Desalinhamento Crítico Previdenciário:</strong> O laudo data de 2022 (antigo), estando totalmente defasado em relação às últimas revisões do PGR e das Ordens de Serviço.
+    </div>
+    <div class="sub-secao">LTCAT — Laudo Técnico das Condições Ambientais do Trabalho</div>
+    <div class="tabela-wrap">
+      <table id="tabela-ltcat">
+        <thead><tr><th>Item</th><th>Status</th><th>Observações / Recomendações</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="item">Conformidade e Temporalidade</td>
+            <td class="status-cell"><select class="status-select nao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao" selected>✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">VENCIDO/DESALINHADO: O laudo é de 2022. Embora o PGR seja o documento dinâmico e soberano de gestão, o LTCAT (previdenciário) deveria espelhar e acompanhar as evoluções de cargos. O documento atual cita funções inexistentes no PGR, gerando risco severo de fiscalização previdenciária.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">Incongruência de Cargos Extrinsecas</td>
+            <td class="status-cell"><select class="status-select nao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao" selected>✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">GRAVE: O LTCAT de 2022 contém as funções de 'Dedetizador 3' e 'Encarregado Administrativo' que simplesmente NÃO constam no PGR atual. Além disso, as atribuições do 'Encarregado Operacional' estão ricas e detalhadas no LTCAT, mas entram em conflito e não contrastam com o texto do PGR e das OSs.</textarea></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <button onclick="adicionarLinha('tabela-ltcat')" style="margin-top:8px; background:var(--verde-bg); color:var(--verde); border:1px dashed var(--verde-claro); border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif;">+ Adicionar item</button>
+
+    <!-- NOVO BLOCO: POP -->
+    <div class="atencao-box" style="margin-top:28px;">
+      <strong>⚠ POP — Procedimentos Operacionais Padrão:</strong> A pulverização de múltiplos documentos isolados dificulta o controle regulatório e o treinamento prático das frentes de trabalho.
+    </div>
+    <div class="sub-secao">POP — Procedimento Operacional Padrão</div>
+    <div class="tabela-wrap">
+      <table id="tabela-pop">
+        <thead><tr><th>Item</th><th>Status</th><th>Observações / Recomendações</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="item">Unificação Documental (Manejo Único)</td>
+            <td class="status-cell"><select class="status-select atencao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao" selected>⚠ Atenção</option><option value="nao">✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">RECOMENDAÇÃO: A empresa apresentou vários manuais/POPs fragmentados para atividades distintas. O ideal técnico é unificar e contemplar todas as atividades operacionais em um POP Único, facilitando o manuseio e a gestão de campo.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">Especificação e Robustez das Etapas</td>
+            <td class="status-cell"><select class="status-select nao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao" selected>✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">INCOMPLETO: Os textos pecam pela falta de detalhamento nas fases de execução. Devem ser mais específicos sobre o passo a passo exato do que os operadores executam em campo.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">Emissão, Validade e Assinaturas</td>
+            <td class="status-cell"><select class="status-select nao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao" selected>✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">FALHA DE DIRETRIZ: Não há data de emissão clara. Por boas práticas de mercado, devem ser revisados a cada 12 meses. Constatada também a ausência completa de assinatura dos responsáveis técnicos pela elaboração do documento.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">Inclusão de Produtos e Normativas</td>
+            <td class="status-cell"><select class="status-select nao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao" selected>✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">OMISSÃO: O documento deve incluir nominalmente todo e qualquer produto químico passível de uso (ex: Demand, Optigard LT) e citar as legislações/normativas vigentes Federais, Estaduais e Municipais que regem o controle de pragas e vetores.</textarea></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <button onclick="adicionarLinha('tabela-pop')" style="margin-top:8px; background:var(--verde-bg); color:var(--verde); border:1px dashed var(--verde-claro); border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif;">+ Adicionar item</button>
+
+    <div class="sub-secao">PAE — Plano de Atendimento a Emergências</div>
+    <div class="tabela-wrap">
+      <table id="tabela-pae">
+        <thead><tr><th>Item</th><th>Status</th><th>Observações / Recomendações</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="item">Validade do documento (revisão anual) <span class="nr28-tag">G3-S</span></td>
+            <td class="status-cell"><select class="status-select nao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao" selected>✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">Documento vencido. NBR 15219 e IT-16 CBPMESP exigem revisão anual. Última revisão deveria ter ocorrido no final de 2025. Atualização imediata necessária.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">Todas as atividades da empresa contempladas <span class="nr28-tag">G2-S</span></td>
+            <td class="status-cell"><select class="status-select nao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao" selected>✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">O PAE não contempla todas as atividades executadas pela empresa. Deve incluir como cada atividade é executada e os respectivos cenários de emergência.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">Hospital de referência da base <span class="nr28-tag">G1-S</span></td>
+            <td class="status-cell"><select class="status-select nao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao" selected>✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">Falta indicar hospital de referência mais próximo à base da empresa e, quando aplicável, hospitais próximos aos locais de prestação externa.</textarea></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <button onclick="adicionarLinha('tabela-pae')" style="margin-top:8px; background:var(--verde-bg); color:var(--verde); border:1px dashed var(--verde-claro); border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif;">+ Adicionar item</button>
+
+    <div class="sub-secao">Ordens de Serviço</div>
+    <div class="tabela-wrap">
+      <table id="tabela-os">
+        <thead><tr><th>Item</th><th>Status</th><th>Observações / Recomendações</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="item">Padrão normativo (NR-1) <span class="nr28-tag">G3-S</span></td>
+            <td class="status-cell"><select class="status-select nao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao" selected>✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">As OS não seguem o padrão exigido pela NR-1. Necessária reformulação completa do modelo utilizado.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">Riscos do PGR refletidos nas OS <span class="nr28-tag">G3-S</span></td>
+            <td class="status-cell"><select class="status-select nao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao" selected>✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">Os riscos mapeados no PGR não estão refletidos nas OS. A OS é uma extensão do PGR e deve espelhar exatamente os riscos mapeados.</textarea></td>
+          </tr>
+          <tr>
+            <td class="item">Alinhamento OS ↔ PGR ↔ LTCAT <span class="nr28-tag">G4-S</span></td>
+            <td class="status-cell"><select class="status-select nao" onchange="atualizarStatus(this)"><option value="pendente">? Pendente</option><option value="ok">✓ Conforme</option><option value="atencao">⚠ Atenção</option><option value="nao" selected>✗ Não conforme</option><option value="na">— N/A</option></select></td>
+            <td class="obs-cell"><textarea class="obs-text" rows="2">GRAVÍSSIMO: Completo desalinhamento de cargos. Funções da OS divergem do PGR e do LTCAT (ex: funções administrativas e operacionais soltas sem correspondência).</textarea></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <button onclick="adicionarLinha('tabela-os')" style="margin-top:8px; background:var(--verde-bg); color:var(--verde); border:1px dashed var(--verde-claro); border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif;">+ Adicionar item</button>
+  </section>
+
+  <section>
+    <div class="section-label">Plano de ação recomendado</div>
+    <div class="plano-grid">
+      <div class="plano-item"><div class="acao">Enviar Detector Multigases Urgente para Calibração<small>Vencimento fatal no dia 04/06/2026. Risco de interrupção operacional imediata de frentes em Espaço Confinado.</small></div><span class="prioridade prioridade-alta">Alta</span><span class="prazo">Imediato</span></div>
+      <div class="plano-item"><div class="acao">Sanar Divergências de Cargos (PGR x LTCAT x OS)<small>Unificar nomenclaturas de Dedetizador 3, Encarregado Admin. e alinhar Encarregado Operacional.</small></div><span class="prioridade prioridade-alta">Alta</span><span class="prazo">Imediato</span></div>
+      <div class="plano-item"><div class="acao">Reciclar e Regularizar Certificados de NR 33<small>Garantir assinaturas de Eng. de Segurança/CREA e validar cargas horárias práticas (50%).</small></div><span class="prioridade prioridade-alta">Alta</span><span class="prazo">7 dias</span></div>
+      <div class="plano-item"><div class="acao">Elaborar e Assinar ART do Engenheiro Agnaldo Vaz<small>Recolher ART do Laudo de Insalubridade para dar validade legal ao documento.</small></div><span class="prioridade prioridade-alta">Alta</span><span class="prazo">7 dias</span></div>
+      <div class="plano-item"><div class="acao">Desenvolver POP Único e Unificado de Campo<small>Consolidar manuais fragmentados, incluir produtos químicos, validades (12 meses) e assinaturas.</small></div><span class="prioridade prioridade-alta">Alta</span><span class="prazo">15 dias</span></div>
+      <div class="plano-item"><div class="acao">Estruturar Fluxo e Investigação de Acidentes/CATs<small>Mapear as 6 ocorrências registradas e formalizar conduta de resposta médica no PCMSO.</small></div><span class="prioridade prioridade-alta">Alta</span><span class="prazo">15 dias</span></div>
+      <div class="plano-item"><div class="acao">Redigir e Robustecer as APRs de Atividade de Campo<small>Adicionar detalhes técnicos às APRs de Desinsetização, Desratização e Caixa D'água.</small></div><span class="prioridade prioridade-alta">Alta</span><span class="prazo">15 dias</span></div>
+      <div class="plano-item"><div class="acao">Elaborar o PPR (Programa de Proteção Respiratória)<small>Exigência legal compulsória e crítica para o setor de controle de pragas urbanas.</small></div><span class="prioridade prioridade-alta">Alta</span><span class="prazo">30 dias</span></div>
+      <div class="plano-item"><div class="acao">Coletar Assinaturas da Empresa nas Fichas de EPI<small>Sanar passivo jurídico de fiscalização trabalhista de forma imediata.</small></div><span class="prioridade prioridade-media">Média</span><span class="prazo">15 dias</span></div>
+      <div class="plano-item"><div class="acao">Atualizar Acervo de FDS (Demand / Optigard LT)<small>Substituir fichas de segurança físicas antigas e desatualizadas do repositório da base.</small></div><span class="prioridade prioridade-media">Média</span><span class="prazo">30 dias</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label">Conclusão e próximos passos</div>
+    <div class="resumo-box">
+      <p>
+        A avaliação técnica e documental identificou <strong>múltiplas vulnerabilidades severas com nexo trabalhista e previdenciário direto</strong>. A falta de sincronia cronológica e conceitual entre o PGR, o LTCAT (2022) e as Ordens de Serviço compromete a integridade jurídica da Líder Ambiental perante os eventos do eSocial. Somado a isso, o vencimento iminente da calibração do detector multigases (04/06/2026), as falhas de rastreabilidade na NR 33 e a ausência de ART no laudo de insalubridade exigem uma **força-tarefa técnica corretiva imediata**. Diante do <strong>Grau de Risco 3</strong> e do histórico de 6 sinistros com abertura de CAT, reforça-se o imperativo de um plano corporativo mensal para blindagem legal da empresa.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<div class="rodape">
+  <div>
+    <strong>Marcell Santos de Freitas</strong><br>
+    Consultor em Saúde e Segurança do Trabalho<br>
+    MTE 004759/SP · CNPJ 40.290.435/0001-32
+  </div>
+  <div class="rodape-contato">
+    <strong>marcell.freitas88@gmail.com</strong><br>
+    (13) 99190-2032 · Santos — SP
+  </div>
+</div>
+
+<script>
+function calcularMultaNR28() {
+  const funcionarios = parseInt(document.getElementById('sim-funcionarios').value) || 0;
+  const grau = parseInt(document.getElementById('sim-grau').value);
+  const tipo = document.getElementById('sim-tipo').value;
+
+  let faixa = 0;
+  if (funcionarios > 10 && funcionarios <= 50) faixa = 1;
+  else if (funcionarios > 50 && funcionarios <= 100) faixa = 2;
+  else if (funcionarios > 100 && funcionarios <= 250) faixa = 3;
+  else if (funcionarios > 250) faixa = 4;
+
+  const tabelaS = [
+    [[278, 370], [556, 740], [1112, 1482], [2224, 2965]],
+    [[371, 464], [741, 927], [1483, 1855], [2966, 3708]],
+    [[465, 557], [928, 1114], [1856, 2228], [3709, 4452]],
+    [[558, 650], [1115, 1301], [2229, 2601], [4453, 5195]],
+    [[651, 744], [1302, 1488], [2602, 2976], [5196, 6304]]
+  ];
+
+  const tabelaM = [
+    [[194, 259], [389, 518], [778, 1037], [1556, 2075]],
+    [[260, 324], [519, 649], [1038, 1297], [2076, 2594]],
+    [[325, 389], [650, 779], [1298, 1557], [2595, 3113]],
+    [[390, 454], [780, 909], [1558, 1817], [3114, 3632]],
+    [[455, 520], [910, 1040], [1818, 2080], [3633, 4410]]
+  ];
+
+  const tabelaAlvo = (tipo === 'S') ? tabelaS : tabelaM;
+  const ufirValores = tabelaAlvo[faixa][grau - 1];
+  
+  const ufirConversao = 1.0641;
+  const minReais = (ufirValores[0] * ufirConversao).toFixed(2);
+  const maxReais = (ufirValores[1] * ufirConversao).toFixed(2);
+
+  document.getElementById('multa-resultado').textContent = `R$ ${minReais} - R$ ${maxReais}`;
+}
+
+function atualizarStatus(sel) {
+  sel.className = 'status-select ' + sel.value;
+  atualizarContadores();
+}
+
+function atualizarContadores() {
+  const selects = document.querySelectorAll('.status-select');
+  let ok=0, atencao=0, nao=0, pendente=0, na=0;
+  selects.forEach(s => {
+    if(s.value==='ok') ok++;
+    else if(s.value==='atencao') atencao++;
+    else if(s.value==='nao') nao++;
+    else if(s.value==='pendente') pendente++;
+    else if(s.value==='na') na++;
+  });
+  document.getElementById('cnt-ok').textContent = ok;
+  document.getElementById('cnt-atencao').textContent = atencao;
+  document.getElementById('cnt-nao').textContent = nao;
+  document.getElementById('cnt-pendente').textContent = pendente;
+  document.getElementById('cnt-na').textContent = na;
+}
+
+function adicionarLinha(tabelaId) {
+  const tbody = document.querySelector('#'+tabelaId+' tbody');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td class="item" contenteditable="true" style="outline:none; border-bottom:1px dashed var(--verde-claro);">Novo item — clique para editar</td>
+    <td class="status-cell">
+      <select class="status-select pendente" onchange="atualizarStatus(this)">
+        <option value="pendente" selected>? Pendente</option>
+        <option value="ok">✓ Conforme</option>
+        <option value="atencao">⚠ Atenção</option>
+        <option value="nao">✗ Não conforme</option>
+        <option value="na">— N/A</option>
+      </select>
+    </td>
+    <td class="obs-cell">
+      <textarea class="obs-text" rows="2" placeholder="Escreva observações ou recomendações aqui..."></textarea>
+    </td>`;
+  tbody.appendChild(tr);
+  atualizarContadores();
+}
+
+function salvarDados() {
+  const dados = {
+    empresa: document.getElementById('empresa-nome').value,
+    fantasia: document.getElementById('empresa-fantasia').value,
+    data: document.getElementById('data-avaliacao').value,
+    versao: document.getElementById('versao').value,
+    tabelas: {}
+  };
+
+  ['tabela-geral','tabela-pgr','tabela-pcmso','tabela-ltcat','tabela-pop','tabela-pae','tabela-os'].forEach(id => {
+    const tableEl = document.getElementById(id);
+    if(tableEl) {
+      const rows = tableEl.querySelectorAll('tbody tr');
+      dados.tabelas[id] = Array.from(rows).map(row => ({
+        item: row.cells[0].textContent.trim(),
+        status: row.querySelector('select')?.value || 'pendente',
+        obs: row.querySelector('textarea')?.value || ''
+      }));
+    }
+  });
+
+  localStorage.setItem('diagnostico_sst', JSON.stringify(dados));
+  const btn = document.getElementById('btn-salvar');
+  btn.textContent = '✓ Salvo!';
+  btn.classList.add('salvo');
+  setTimeout(() => { btn.textContent = '💾 Salvar'; btn.classList.remove('salvo'); }, 2000);
+}
+
+function carregarDados() {
+  const raw = localStorage.getItem('diagnostico_sst');
+  if (!raw) { atualizarContadores(); calcularMultaNR28(); return; }
+  try {
+    const dados = JSON.parse(raw);
+    if(dados.empresa) document.getElementById('empresa-nome').value = dados.empresa;
+    if(dados.fantasia) document.getElementById('empresa-fantasia').value = dados.fantasia;
+    if(dados.data) document.getElementById('data-avaliacao').value = dados.data;
+    if(dados.versao) document.getElementById('versao').value = dados.versao;
+
+    if(dados.tabelas) {
+      Object.keys(dados.tabelas).forEach(id => {
+        const tableEl = document.getElementById(id);
+        if(tableEl) {
+          const rows = tableEl.querySelectorAll('tbody tr');
+          dados.tabelas[id].forEach((rowData, i) => {
+            if(rows[i]) {
+              const sel = rows[i].querySelector('select');
+              const ta = rows[i].querySelector('textarea');
+              if(sel) { sel.value = rowData.status; sel.className = 'status-select '+rowData.status; }
+              if(ta) ta.value = rowData.obs;
+            }
+          });
+        }
+      });
+    }
+  } catch(e) {}
+  atualizarContadores();
+  calcularMultaNR28();
+}
+
+window.onload = carregarDados;
+</script>
+</body>
+</html>
